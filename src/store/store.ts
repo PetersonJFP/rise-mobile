@@ -7,7 +7,7 @@ export interface PlayerState {
   xp: number;
   nextLevelXp: number;
   focus: number;
-  vitality: number;
+  energy: number;
   influence: number;
   coins: number;
 }
@@ -30,6 +30,8 @@ export interface Quest {
   type: 'daily' | 'bonus' | 'levelup';
   skill?: string;
   penalty?: boolean;
+  energyType?: 'mental' | 'physical';
+  energyCost?: number;
 }
 
 export interface StoreItem {
@@ -92,8 +94,8 @@ export const useSystemStore = create<SystemStore>()(
         level: 1,
         xp: 0,
         nextLevelXp: 100,
-        focus: 60,
-        vitality: 80,
+        focus: 100,
+        energy: 100,
         influence: 30,
         coins: 0,
       },
@@ -105,11 +107,12 @@ export const useSystemStore = create<SystemStore>()(
         negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
       },
       quests: [
-        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition', penalty: true },
+        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition', penalty: true, energyType: 'physical', energyCost: 5 },
         { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily', skill: 'fitness' },
-        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
+        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus', skill: 'fitness', energyType: 'mental', energyCost: 15 },
         { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
-        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup', skill: 'backend' },
+        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup', skill: 'backend', energyType: 'mental', energyCost: 40 },
+        { id: 6, title: 'Treino de Força', category: 'Saúde', xp: 80, coins: 50, time: '1h', completed: false, type: 'daily', skill: 'fitness', energyType: 'physical', energyCost: 30 },
       ],
       perks: [
         { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
@@ -149,6 +152,14 @@ export const useSystemStore = create<SystemStore>()(
         const updatedQuests = quests.map((q) => (q.id === id ? { ...q, completed: true } : q));
         let newXp = player.xp + quest.xp;
         let newPlayer = { ...player, coins: player.coins + quest.coins };
+
+        if (quest.energyType && quest.energyCost) {
+          if (quest.energyType === 'mental') {
+            newPlayer.focus -= quest.energyCost;
+          } else if (quest.energyType === 'physical') {
+            newPlayer.energy -= quest.energyCost;
+          }
+        }
 
         let updatedSkills = { ...skills };
         if (quest.skill && updatedSkills[quest.skill]) {
@@ -266,7 +277,7 @@ export const useSystemStore = create<SystemStore>()(
 
         set({
           quests: updatedQuests,
-          player: { ...player, xp: newXp }
+          player: { ...player, xp: newXp, focus: 100, energy: 100 }
         });
 
         if (penaltyXp > 0) {

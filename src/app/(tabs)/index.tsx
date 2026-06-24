@@ -2,7 +2,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
-import { Activity, BookOpen, CheckCircle, ChevronRight, Coins, Cpu, Star, Zap } from 'lucide-react-native';
+import { Activity, BookOpen, CheckCircle, ChevronRight, Coins, Cpu, Star, Zap, Brain } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -46,6 +46,12 @@ export default function DashboardScreen() {
                 </Text>
                 <View style={styles.questRewardContainer}>
                   <Text style={styles.questRewardText}>💰 {quest.xp} XP | 🪙 {quest.coins} Coins</Text>
+                  {quest.energyType === 'mental' && (
+                    <Text style={[styles.questRewardText, { color: COLORS.info, marginLeft: 8 }]}>🧠 -{quest.energyCost} Foco</Text>
+                  )}
+                  {quest.energyType === 'physical' && (
+                    <Text style={[styles.questRewardText, { color: COLORS.danger, marginLeft: 8 }]}>⚡ -{quest.energyCost} Energia</Text>
+                  )}
                   {quest.penalty && (
                     <Text style={[styles.questRewardText, { color: COLORS.danger, marginLeft: 8 }]}>⚠️ Penalidade (2x)</Text>
                   )}
@@ -96,11 +102,11 @@ export default function DashboardScreen() {
             <View style={styles.statHeader}>
               <View style={styles.statLabelContainer}>
                 <Activity color={COLORS.danger} size={16} />
-                <Text style={[styles.statLabel, { color: COLORS.danger }]}>Vitalidade</Text>
+                <Text style={[styles.statLabel, { color: COLORS.danger }]}>Energia</Text>
               </View>
-              <Text style={styles.statValue}>{player.vitality}/100</Text>
+              <Text style={styles.statValue}>{player.energy}/100</Text>
             </View>
-            <ProgressBar current={player.vitality} max={100} color={COLORS.danger} glowColor={COLORS.danger} />
+            <ProgressBar current={player.energy} max={100} color={COLORS.danger} glowColor={COLORS.danger} />
           </View>
         </View>
       </View>
