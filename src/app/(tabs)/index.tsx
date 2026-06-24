@@ -2,8 +2,8 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
-import { Activity, BookOpen, CheckCircle, ChevronRight, Cpu, Skull, Star, Zap } from 'lucide-react-native';
-import React from 'react';
+import { Activity, BookOpen, CheckCircle, ChevronRight, Cpu, Eye, EyeOff, Skull, Star, Zap } from 'lucide-react-native';
+import React, { useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function DashboardScreen() {
@@ -11,9 +11,10 @@ export default function DashboardScreen() {
   const quests = useSystemStore((state) => state.quests);
   const completeQuest = useSystemStore((state) => state.completeQuest);
   const endDay = useSystemStore((state) => state.endDay);
+  const [hideCompleted, setHideCompleted] = useState(true);
 
   const renderQuestSection = (title: string, icon: React.ReactNode, type: 'daily' | 'bonus' | 'levelup') => {
-    const filteredQuests = quests.filter((q) => q.type === type);
+    const filteredQuests = quests.filter((q) => q.type === type && (!hideCompleted || !q.completed));
     if (filteredQuests.length === 0) return null;
 
     return (
@@ -113,6 +114,7 @@ export default function DashboardScreen() {
         </View>
       </View>
 
+
       {renderQuestSection('Missões Diárias', <BookOpen color={COLORS.primary} size={20} />, 'daily')}
       {renderQuestSection('Missões Bônus', <Star color={COLORS.warning} size={20} />, 'bonus')}
       {renderQuestSection('Missões de Up', <Zap color={COLORS.info} size={20} />, 'levelup')}
@@ -120,6 +122,19 @@ export default function DashboardScreen() {
       <TouchableOpacity activeOpacity={0.7} style={styles.endDayButton} onPress={endDay}>
         <Text style={styles.endDayButtonText}>FINALIZAR O DIA</Text>
       </TouchableOpacity>
+
+      <View style={styles.filterContainer}>
+        <TouchableOpacity
+          style={styles.filterToggle}
+          activeOpacity={0.7}
+          onPress={() => setHideCompleted(!hideCompleted)}
+        >
+          {hideCompleted ? <EyeOff color={COLORS.textSecondary} size={16} /> : <Eye color={COLORS.primary} size={16} />}
+          <Text style={[styles.filterToggleText, !hideCompleted && { color: COLORS.primary }]}>
+            {hideCompleted ? 'Mostrar missões concluídas' : 'Ocultar missões concluídas'}
+          </Text>
+        </TouchableOpacity>
+      </View>
     </ScreenWrapper>
   );
 }
@@ -136,6 +151,28 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     letterSpacing: 1,
     marginBottom: 12,
+  },
+  filterContainer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginBottom: 16,
+  },
+  filterToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: COLORS.surface,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: COLORS.borderLight,
+  },
+  filterToggleText: {
+    color: COLORS.textSecondary,
+    fontFamily: Fonts.sans,
+    fontSize: 12,
+    fontWeight: '600',
   },
   statsCard: {
     backgroundColor: 'rgba(15, 23, 42, 0.8)', // slate-900/80
