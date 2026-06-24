@@ -1,0 +1,207 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+export interface PlayerState {
+  level: number;
+  xp: number;
+  nextLevelXp: number;
+  focus: number;
+  vitality: number;
+  influence: number;
+  perkPoints: number;
+}
+
+export interface Skill {
+  name: string;
+  level: number;
+  xp: number;
+  type: string;
+}
+
+export interface Quest {
+  id: number;
+  title: string;
+  category: string;
+  xp: number;
+  time: string;
+  completed: boolean;
+}
+
+export interface Perk {
+  id: number;
+  name: string;
+  category: string;
+  acquired: boolean;
+  cost?: number;
+}
+
+export interface Bot {
+  id: number;
+  name: string;
+  rank: string;
+  status: string;
+  desc: string;
+  requiredPerks: number[];
+}
+
+export interface SystemMessage {
+  title: string;
+  subtitle: string;
+}
+
+export interface SystemStore {
+  player: PlayerState;
+  skills: Record<string, Skill>;
+  quests: Quest[];
+  perks: Perk[];
+  bots: Bot[];
+  blueprints: Bot[];
+  bossState: { status: 'idle' | 'fighting' | 'failed' | 'ai_feedback'; activeBlueprintId: number | null };
+  systemMessage: SystemMessage | null;
+
+  // Actions
+  setSystemMessage: (msg: SystemMessage | null) => void;
+  showSystemMessage: (title: string, subtitle: string) => void;
+  completeQuest: (id: number) => void;
+  purchasePerk: (perkId: number) => void;
+  initiateBossFight: (blueprintId: number) => void;
+  recordBossVictory: () => void;
+  recordBossFailure: () => void;
+  generateAIFeedback: () => void;
+  acceptPenalty: () => void;
+}
+
+export const useSystemStore = create<SystemStore>()(
+  persist(
+    (set, get) => ({
+      player: {
+        level: 1,
+        xp: 0,
+        nextLevelXp: 100,
+        focus: 60,
+        vitality: 80,
+        influence: 30,
+        perkPoints: 1,
+      },
+      skills: {
+        backend: { name: 'Engenharia Backend', level: 34, xp: 1, type: 'dev' },
+        mobile: { name: 'Engenharia Mobile', level: 20, xp: 10, type: 'dev' },
+        nutrition: { name: 'Nutrição & Dieta', level: 45, xp: 80, type: 'health' },
+        fitness: { name: 'Condicionamento Físico', level: 18, xp: 50, type: 'health' },
+        negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
+      },
+      quests: [
+        { id: 1, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 50, time: '2h', completed: false },
+        { id: 2, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, time: 'Diário', completed: false },
+        { id: 3, title: 'Gravar áudio em Inglês', category: 'Influência', xp: 15, time: '15m', completed: false },
+      ],
+      perks: [
+        { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
+        { id: 2, name: 'O Mensageiro (APIs WhatsApp/Telegram)', category: 'Infra', acquired: true },
+        { id: 3, name: 'Sentinela de Dados (Web Scraping Avançado)', category: 'Engenharia', acquired: false, cost: 1 },
+        { id: 4, name: 'Língua Franca (Entrevista em Inglês)', category: 'Empreendedorismo', acquired: false, cost: 2 },
+      ],
+      bots: [
+        { id: 101, name: 'Bot Headhunter', rank: 'B', status: 'Ativo', desc: 'Monitorando vagas remotas na AWS.', requiredPerks: [2, 3] },
+        { id: 102, name: 'Bot Gerador UI', rank: 'C', status: 'Ativo', desc: 'Template React Native pronto no VS Code.', requiredPerks: [] },
+      ],
+      blueprints: [
+        { id: 201, name: 'Bot Analista Financeiro', rank: 'A', status: 'Locked', desc: 'Construir robô que faz web scraping da bolsa e notifica no Telegram.', requiredPerks: [2, 3] },
+        { id: 202, name: 'Bot Rastreador de Oportunidades', rank: 'B', status: 'Locked', desc: 'Criar robô concorrente para monitorar dezenas de sites de freela.', requiredPerks: [1] },
+      ],
+      bossState: { status: 'idle', activeBlueprintId: null },
+      systemMessage: null,
+
+      setSystemMessage: (msg) => set({ systemMessage: msg }),
+
+      showSystemMessage: (title, subtitle) => {
+        set({ systemMessage: { title, subtitle } });
+        setTimeout(() => set({ systemMessage: null }), 3000);
+      },
+
+      completeQuest: (id) => {
+        const { quests, player, showSystemMessage } = get();
+        const quest = quests.find((q) => q.id === id);
+        if (!quest || quest.completed) return;
+
+        const updatedQuests = quests.map((q) => (q.id === id ? { ...q, completed: true } : q));
+        let newXp = player.xp + quest.xp;
+        let newPlayer = { ...player };
+
+        if (newXp >= player.nextLevelXp) {
+          newPlayer = {
+            ...player,
+            level: player.level + 1,
+            xp: newXp - player.nextLevelXp,
+            nextLevelXp: player.nextLevelXp + 200,
+            perkPoints: player.perkPoints + 1,
+          };
+          showSystemMessage('NÍVEL ACIMA', `+1 Ponto de Perk Adquirido`);
+        } else {
+          newPlayer.xp = newXp;
+          showSystemMessage('MISSÃO CONCLUÍDA', `+${quest.xp} XP Adquirido`);
+        }
+
+        set({ quests: updatedQuests, player: newPlayer });
+      },
+
+      purchasePerk: (perkId) => {
+        const { perks, player, showSystemMessage } = get();
+        const perk = perks.find((p) => p.id === perkId);
+
+        if (perk && !perk.acquired && player.perkPoints >= (perk.cost || 0)) {
+          const updatedPerks = perks.map((p) => (p.id === perkId ? { ...p, acquired: true } : p));
+          set({
+            perks: updatedPerks,
+            player: { ...player, perkPoints: player.perkPoints - (perk.cost || 0) },
+          });
+          showSystemMessage('VANTAGEM ADQUIRIDA', `Novo Perk Desbloqueado`);
+        } else if (perk && player.perkPoints < (perk.cost || 0)) {
+          showSystemMessage('PONTOS INSUFICIENTES', `Requer ${perk.cost} Pontos.`);
+        }
+      },
+
+      initiateBossFight: (blueprintId) => {
+        set({ bossState: { status: 'fighting', activeBlueprintId: blueprintId } });
+      },
+
+      recordBossVictory: () => {
+        const { blueprints, bots, bossState, showSystemMessage } = get();
+        const blueprint = blueprints.find((b) => b.id === bossState.activeBlueprintId);
+        if (!blueprint) return;
+
+        const updatedBlueprints = blueprints.filter((b) => b.id !== blueprint.id);
+        const updatedBots = [...bots, { ...blueprint, status: 'Ativo' }];
+
+        set({
+          blueprints: updatedBlueprints,
+          bots: updatedBots,
+          bossState: { status: 'idle', activeBlueprintId: null },
+        });
+        showSystemMessage('ERGA-SE', `Bot [${blueprint.name}] adicionado à Legião.`);
+      },
+
+      recordBossFailure: () => {
+        const { bossState, showSystemMessage } = get();
+        set({ bossState: { ...bossState, status: 'failed' } });
+        showSystemMessage('FALHA NA FORJA', 'Análise de sistema necessária.');
+      },
+
+      generateAIFeedback: () => {
+        const { bossState } = get();
+        set({ bossState: { ...bossState, status: 'ai_feedback' } });
+      },
+
+      acceptPenalty: () => {
+        const { showSystemMessage } = get();
+        set({ bossState: { status: 'idle', activeBlueprintId: null } });
+        showSystemMessage('PENALIDADE ACEITA', 'Missões preparatórias geradas.');
+      },
+    }),
+    {
+      name: 'system-leveling-storage',
+      storage: createJSONStorage(() => AsyncStorage),
+    }
+  )
+);

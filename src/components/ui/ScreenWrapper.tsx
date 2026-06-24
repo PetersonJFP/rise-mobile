@@ -1,0 +1,127 @@
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView, SafeAreaView } from 'react-native';
+import { User } from 'lucide-react-native';
+import { COLORS, Fonts } from '@/constants/theme';
+import { useSystemStore } from '@/store/store';
+
+export const ScreenWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const player = useSystemStore((state) => state.player);
+  const xpPercentage = (player.xp / player.nextLevelXp) * 100;
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View style={styles.header}>
+        <View style={styles.playerInfo}>
+          <View style={styles.avatarContainer}>
+            <User color={COLORS.primary} size={24} />
+          </View>
+          <View>
+            <Text style={styles.playerName}>JOGADOR</Text>
+            <Text style={styles.playerLevel}>Nível {player.level}</Text>
+          </View>
+        </View>
+        
+        <View style={styles.xpContainer}>
+          <Text style={styles.xpText}>XP: {player.xp}/{player.nextLevelXp}</Text>
+          <View style={styles.xpBarBackground}>
+            <View style={[styles.xpBarFill, { width: `${xpPercentage}%` }]} />
+          </View>
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.contentContainer} style={styles.scrollView}>
+        {children}
+      </ScrollView>
+
+      {/* Decorative scanline effect can be implemented as a background overlay here if needed */}
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+  header: {
+    backgroundColor: COLORS.surfaceLight,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.borderPrimary,
+    padding: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.8,
+    shadowRadius: 20,
+    elevation: 10,
+    zIndex: 10,
+  },
+  playerInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  avatarContainer: {
+    width: 48,
+    height: 48,
+    backgroundColor: COLORS.surface,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  playerName: {
+    color: COLORS.textTitle,
+    fontFamily: Fonts.sans,
+    fontWeight: 'bold',
+    letterSpacing: 1,
+    fontSize: 14,
+  },
+  playerLevel: {
+    color: COLORS.primary,
+    fontFamily: Fonts.mono,
+    fontSize: 12,
+  },
+  xpContainer: {
+    alignItems: 'flex-end',
+  },
+  xpText: {
+    color: COLORS.textMuted,
+    fontFamily: Fonts.mono,
+    fontSize: 10,
+    marginBottom: 4,
+  },
+  xpBarBackground: {
+    width: 96,
+    height: 4,
+    backgroundColor: COLORS.surface,
+    borderRadius: 2,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  xpBarFill: {
+    height: '100%',
+    backgroundColor: COLORS.primary,
+    borderRadius: 2,
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  contentContainer: {
+    padding: 20,
+    paddingBottom: 40,
+  },
+});

@@ -1,15 +1,35 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { useColorScheme } from 'react-native';
-
+import { Stack } from 'expo-router';
+import { View, StyleSheet, StatusBar } from 'react-native';
+import { SystemPopup } from '@/components/ui/SystemPopup';
+import { COLORS } from '@/constants/theme';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" backgroundColor={COLORS.surfaceLight} />
       <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+      
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COLORS.background } }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen 
+          name="boss-fight/[id]" 
+          options={{ 
+            presentation: 'modal', 
+            animation: 'slide_from_bottom' 
+          }} 
+        />
+      </Stack>
+
+      {/* Global System Popup overlay */}
+      <SystemPopup />
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: COLORS.background,
+  },
+});

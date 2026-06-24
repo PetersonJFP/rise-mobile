@@ -1,40 +1,40 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
-import '@/global.css';
-
 import { Platform } from 'react-native';
 
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-} as const;
-
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export const COLORS = {
+  background: '#0a0f18',
+  surfaceLight: '#05080f',
+  surface: '#0f172a', // slate-900
+  surfaceHover: '#1e293b', // slate-800
+  surfaceHighlight: '#334155', // slate-700
+  
+  textPrimary: '#cbd5e1', // slate-300
+  textSecondary: '#94a3b8', // slate-400
+  textMuted: '#64748b', // slate-500
+  textTitle: '#e2e8f0', // slate-200
+  textWhite: '#ffffff',
+  
+  primary: '#22d3ee', // cyan-400
+  primaryDark: '#0891b2', // cyan-600
+  primaryGlow: 'rgba(34, 211, 238, 0.5)',
+  primaryDarker: '#083344', // cyan-950
+  
+  success: '#22c55e', // green-500
+  danger: '#ef4444', // red-500
+  dangerGlow: 'rgba(239, 68, 68, 0.5)',
+  dangerDark: '#7f1d1d', // red-900
+  warning: '#eab308', // yellow-500
+  info: '#3b82f6', // blue-500
+  
+  border: '#1e293b', // slate-800
+  borderLight: '#334155', // slate-700
+  borderPrimary: '#164e63', // cyan-900
+};
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: 'ui-monospace',
   },
   default: {
@@ -51,15 +51,35 @@ export const Fonts = Platform.select({
   },
 });
 
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
+export const SIZES = {
+  xs: 10,
+  sm: 12,
+  md: 14,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+};
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const SHADOWS = {
+  primaryGlow: {
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  dangerGlow: {
+    shadowColor: COLORS.danger,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.8,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  glowLarge: {
+    shadowColor: COLORS.primary,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 30,
+    elevation: 8,
+  }
+};
