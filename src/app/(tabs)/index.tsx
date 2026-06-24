@@ -33,9 +33,6 @@ export default function DashboardScreen() {
               ]}
             >
               <View style={styles.questInfo}>
-                <View style={styles.questCategoryBadge}>
-                  <Text style={styles.questCategoryText}>[{quest.category}]</Text>
-                </View>
                 <Text
                   style={[
                     styles.questTitle,
@@ -206,18 +203,6 @@ const styles = StyleSheet.create({
   questInfo: {
     flex: 1,
     paddingRight: 16,
-  },
-  questCategoryBadge: {
-    backgroundColor: 'rgba(8, 51, 68, 0.5)', // cyan-950/50
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 4,
-    alignSelf: 'flex-start',
-  },
-  questCategoryText: {
-    color: COLORS.primary,
-    fontFamily: Fonts.mono,
-    fontSize: 10,
   },
   questTitle: {
     color: COLORS.textTitle,

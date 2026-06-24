@@ -213,7 +213,6 @@ const EntityModal = ({ entityType, initialData, onClose, onSave, state }: any) =
         return (
           <>
             {renderField('title', 'Título')}
-            {renderField('category', 'Categoria')}
             {renderField('xp', 'XP (Recompensa)', 'numeric')}
             {renderField('coins', 'Coins (Recompensa)', 'numeric')}
             {renderField('time', 'Tempo (ex: Diário, 2h)')}

@@ -22,7 +22,6 @@ export interface Skill {
 export interface Quest {
   id: number;
   title: string;
-  category: string;
   xp: number;
   coins: number;
   time: string;
@@ -128,12 +127,12 @@ export const useSystemStore = create<SystemStore>()(
         negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
       },
       quests: [
-        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition', penalty: true, energyType: 'physical', energyCost: 5 },
-        { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily', skill: 'fitness' },
-        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus', skill: 'fitness', energyType: 'mental', energyCost: 15 },
-        { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
-        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup', skill: 'backend', energyType: 'mental', energyCost: 40 },
-        { id: 6, title: 'Treino de Força', category: 'Saúde', xp: 80, coins: 50, time: '1h', completed: false, type: 'daily', skill: 'fitness', energyType: 'physical', energyCost: 30 },
+        { id: 1, title: 'Bater 120g de Proteína', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition', penalty: true, energyType: 'physical', energyCost: 5 },
+        { id: 2, title: 'Beber 3L de Água', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily', skill: 'fitness' },
+        { id: 3, title: 'Levantar 05:00', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus', skill: 'fitness', energyType: 'mental', energyCost: 15 },
+        { id: 4, title: 'Pegar 15min de Sol', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
+        { id: 5, title: 'Desenvolver rotas da API (Go)', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup', skill: 'backend', energyType: 'mental', energyCost: 40 },
+        { id: 6, title: 'Treino de Força', xp: 80, coins: 50, time: '1h', completed: false, type: 'daily', skill: 'fitness', energyType: 'physical', energyCost: 30 },
       ],
       perks: [
         { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
