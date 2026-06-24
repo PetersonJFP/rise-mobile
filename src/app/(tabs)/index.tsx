@@ -2,7 +2,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
-import { Activity, BookOpen, CheckCircle, ChevronRight, Coins, Cpu, Star, Zap, Brain } from 'lucide-react-native';
+import { Activity, BookOpen, CheckCircle, ChevronRight, Cpu, Skull, Star, Zap } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -42,15 +42,26 @@ export default function DashboardScreen() {
                   {quest.title}
                 </Text>
                 <View style={styles.questRewardContainer}>
-                  <Text style={styles.questRewardText}>💰 {quest.xp} XP | 🪙 {quest.coins} Coins</Text>
+                  <View style={styles.rewardItem}>
+                    <Text style={styles.questRewardText}>✨ {quest.xp}</Text>
+                  </View>
+                  <View style={styles.rewardItem}>
+                    <Text style={styles.questRewardText}>🪙 {quest.coins}</Text>
+                  </View>
                   {quest.energyType === 'mental' && (
-                    <Text style={[styles.questRewardText, { color: COLORS.info, marginLeft: 8 }]}>🧠 -{quest.energyCost} Foco</Text>
+                    <View style={styles.rewardItem}>
+                      <Text style={[styles.questRewardText, { color: COLORS.textWhite }]}>🧠 {quest.energyCost}</Text>
+                    </View>
                   )}
                   {quest.energyType === 'physical' && (
-                    <Text style={[styles.questRewardText, { color: COLORS.danger, marginLeft: 8 }]}>⚡ -{quest.energyCost} Energia</Text>
+                    <View style={styles.rewardItem}>
+                      <Text style={[styles.questRewardText, { color: COLORS.textWhite }]}>⚡ {quest.energyCost}</Text>
+                    </View>
                   )}
                   {quest.penalty && (
-                    <Text style={[styles.questRewardText, { color: COLORS.danger, marginLeft: 8 }]}>⚠️ Penalidade (2x)</Text>
+                    <View style={styles.rewardItem}>
+                      <Skull color={COLORS.danger} size={14} />
+                    </View>
                   )}
                 </View>
               </View>
@@ -211,13 +222,19 @@ const styles = StyleSheet.create({
   },
   questRewardContainer: {
     flexDirection: 'row',
-    gap: 16,
+    alignItems: 'center',
+    gap: 12,
     marginTop: 8,
   },
+  rewardItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   questRewardText: {
-    color: COLORS.warning,
+    color: COLORS.textWhite,
     fontFamily: Fonts.mono,
     fontSize: 12,
+    fontWeight: 'bold',
   },
   completeButton: {
     width: 48,
