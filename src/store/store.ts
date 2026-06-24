@@ -136,9 +136,9 @@ export const useSystemStore = create<SystemStore>()(
 
         { id: 8, title: 'Levantar antes das 8:30', xp: 50, coins: 100, type: 'bonus', skill: 'health' },
         { id: 9, title: 'Pegar 15min de Sol', xp: 10, coins: 20, type: 'bonus', skill: 'health' },
-        { id: 10, title: 'Alimentar Amayori', xp: 10, coins: 10, type: 'bonus' },
-        { id: 11, title: 'Alimentar os gatos', xp: 10, coins: 10, type: 'bonus' },
-        { id: 12, title: 'Alimentar os frangos', xp: 10, coins: 10, type: 'bonus' },
+        { id: 10, title: 'Alimentar Amayori', xp: 10, coins: 10, type: 'bonus', energyType: 'physical', energyCost: 5 },
+        { id: 11, title: 'Alimentar os gatos', xp: 10, coins: 10, type: 'bonus', energyType: 'physical', energyCost: 5 },
+        { id: 12, title: 'Alimentar os frangos', xp: 10, coins: 10, type: 'bonus', energyType: 'physical', energyCost: 15 },
         { id: 13, title: 'Pegar 15min de Sol', xp: 30, coins: 15, type: 'bonus', skill: 'health' },
         { id: 14, title: 'Beber 1 copo grande de água', xp: 1, coins: 5, type: 'bonus', skill: 'health' },
         { id: 15, title: 'Beber 1 copo grande de água', xp: 1, coins: 5, type: 'bonus', skill: 'health' },
@@ -148,7 +148,7 @@ export const useSystemStore = create<SystemStore>()(
         { id: 19, title: 'Almoço com menos de 450kcal', xp: 20, coins: 50, type: 'bonus', skill: 'health' },
         { id: 20, title: 'Café da tarde com menos de 300kcal', xp: 20, coins: 50, type: 'bonus', skill: 'health' },
         { id: 21, title: 'Jantar com menos de 450kcal', xp: 20, coins: 50, type: 'bonus', skill: 'health' },
-        { id: 22, title: 'Fazer melhorias na casa, pátio ou carro', xp: 10, coins: 200, type: 'bonus' },
+        { id: 22, title: 'Fazer melhorias na casa, pátio ou carro', xp: 10, coins: 200, type: 'bonus', energyType: 'physical', energyCost: 50 },
 
         { id: 23, title: 'Estudar IA ou programação', xp: 50, coins: 50, type: 'levelup', skill: 'tech', energyType: 'mental', energyCost: 30 },
         { id: 24, title: 'Estudar Negociação ou Oratória', xp: 50, coins: 50, type: 'levelup', skill: 'negotiation', energyType: 'mental', energyCost: 30 },
@@ -307,13 +307,11 @@ export const useSystemStore = create<SystemStore>()(
         let penaltyXp = 0;
 
         const updatedQuests = quests.map((q) => {
-          if ((q.type === 'daily' || q.type === 'bonus') && !q.completed && q.penalty) {
+          if (!q.completed && q.penalty) {
             penaltyXp += q.xp * 2;
           }
-          if (q.type === 'daily' || q.type === 'bonus') {
-            return { ...q, completed: false };
-          }
-          return q;
+
+          return { ...q, completed: false };
         });
 
         let newXp = Math.max(0, player.xp - penaltyXp);
