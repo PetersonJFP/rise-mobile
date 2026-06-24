@@ -245,8 +245,8 @@ const EntityModal = ({ entityType, initialData, onClose, onSave, state }: any) =
       case 'perks':
         return (
           <>
-            {renderField('name', 'Nome do Perk')}
-            {renderField('category', 'Categoria')}
+            {renderField('name', 'Nome da Vantagem')}
+            {renderField('description', 'Descrição detalhada')}
           </>
         );
       case 'blueprints':

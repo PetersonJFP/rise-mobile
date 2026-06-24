@@ -41,7 +41,7 @@ export interface StoreItem {
 export interface Perk {
   id: number;
   name: string;
-  category: string;
+  description: string;
   acquired: boolean;
 }
 
@@ -158,10 +158,9 @@ export const useSystemStore = create<SystemStore>()(
         { id: 28, title: 'Trabalhar na criação de um produto (+1h)', xp: 50, coins: 150, type: 'levelup', skill: 'ecosystem', energyType: 'mental', energyCost: 50 },
       ],
       perks: [
-        { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
-        { id: 2, name: 'O Mensageiro (APIs WhatsApp/Telegram)', category: 'Infra', acquired: true },
-        { id: 3, name: 'Sentinela de Dados (Web Scraping Avançado)', category: 'Engenharia', acquired: false },
-        { id: 4, name: 'Língua Franca (Entrevista em Inglês)', category: 'Empreendedorismo', acquired: false },
+        { id: 2, name: 'O Mensageiro (APIs WhatsApp/Telegram)', description: 'Capacidade de criar sistemas que se comunicam com você.', acquired: false },
+        { id: 1, name: 'Lógica Concorrente (Goroutines)', description: 'Domínio na execução paralela de processos usando a linguagem Go.', acquired: false },
+        { id: 3, name: 'Sentinela de Dados (Web Scraping)', description: 'Habilidade de raspar e analisar dados de sites na web.', acquired: false },
       ],
       bots: [
         { id: 101, name: 'Bot Headhunter', rank: 'B', status: 'Ativo', desc: 'Monitorando vagas remotas na AWS.', requiredPerks: [2, 3] },

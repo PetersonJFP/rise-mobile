@@ -31,7 +31,7 @@ export default function PerksScreen() {
               <View key={perk.id} style={styles.perkCard}>
                 <View style={styles.perkInfo}>
                   <Text style={styles.perkName}>{perk.name}</Text>
-                  <Text style={styles.perkCategory}>{perk.category}</Text>
+                  <Text style={styles.perkDescription}>{perk.description}</Text>
                 </View>
                 <TouchableOpacity
                   activeOpacity={0.7}
@@ -64,7 +64,10 @@ export default function PerksScreen() {
               <View style={styles.checkIconContainer}>
                 <CheckCircle color={COLORS.success} size={20} />
               </View>
-              <Text style={styles.acquiredName}>{perk.name}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.acquiredName}>{perk.name}</Text>
+                <Text style={styles.perkDescription}>{perk.description}</Text>
+              </View>
             </View>
           ))}
         </View>
@@ -135,11 +138,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: 'bold',
   },
-  perkCategory: {
+  perkDescription: {
     color: COLORS.textMuted,
     fontFamily: Fonts.sans,
     fontSize: 12,
     marginTop: 4,
+    lineHeight: 16,
   },
   purchaseButton: {
     paddingHorizontal: 12,
