@@ -16,7 +16,6 @@ export interface Skill {
   name: string;
   level: number;
   xp: number;
-  type: string;
 }
 
 export interface Quest {
@@ -24,8 +23,7 @@ export interface Quest {
   title: string;
   xp: number;
   coins: number;
-  time: string;
-  completed: boolean;
+  completed?: boolean;
   type: 'daily' | 'bonus' | 'levelup';
   skill?: string;
   penalty?: boolean;
@@ -120,19 +118,44 @@ export const useSystemStore = create<SystemStore>()(
         coins: 0,
       },
       skills: {
-        backend: { name: 'Engenharia Backend', level: 1, xp: 0, type: 'dev' },
-        mobile: { name: 'Engenharia Mobile', level: 1, xp: 0, type: 'dev' },
-        nutrition: { name: 'Nutrição & Dieta', level: 1, xp: 0, type: 'health' },
-        fitness: { name: 'Condicionamento Físico', level: 1, xp: 0, type: 'health' },
-        negotiation: { name: 'Negociação', level: 1, xp: 0, type: 'business' },
+        health: { name: 'Nutrição & Condicionamento Físico', level: 1, xp: 0 },
+        english: { name: 'Língua Inglesa', level: 1, xp: 0 },
+        tech: { name: 'Engenharia de Software', level: 1, xp: 0 },
+        negotiation: { name: 'Negociação & Oratória', level: 1, xp: 0 },
+        administration: { name: 'Administração', level: 1, xp: 0 },
+        ecosystem: { name: 'Ecossistema', level: 1, xp: 0 },
       },
       quests: [
-        { id: 1, title: 'Bater 120g de Proteína', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition', penalty: true, energyType: 'physical', energyCost: 5 },
-        { id: 2, title: 'Beber 3L de Água', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily', skill: 'fitness' },
-        { id: 3, title: 'Levantar 05:00', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus', skill: 'fitness', energyType: 'mental', energyCost: 15 },
-        { id: 4, title: 'Pegar 15min de Sol', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
-        { id: 5, title: 'Desenvolver rotas da API (Go)', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup', skill: 'backend', energyType: 'mental', energyCost: 40 },
-        { id: 6, title: 'Treino de Força', xp: 80, coins: 50, time: '1h', completed: false, type: 'daily', skill: 'fitness', energyType: 'physical', energyCost: 30 },
+        { id: 1, title: 'Fazer sua oração', xp: 30, coins: 10, type: 'daily', penalty: true },
+        { id: 2, title: 'Treino físico', xp: 30, coins: 50, type: 'daily', skill: 'health', energyType: 'physical', energyCost: 30, penalty: true },
+        { id: 3, title: 'Estudar Inglês', xp: 30, coins: 30, type: 'daily', skill: 'english', energyType: 'mental', energyCost: 10, penalty: true },
+        { id: 4, title: 'Trabalhar em algum projeto', xp: 50, coins: 100, type: 'daily', skill: 'ecosystem', penalty: true },
+        { id: 5, title: 'Estudar Tecnologia ou Negócios', xp: 50, coins: 100, type: 'daily', penalty: true },
+        { id: 6, title: 'Bater meta de hidratação', xp: 50, coins: 100, type: 'daily', skill: 'health', penalty: true },
+        { id: 7, title: 'Terminar o dia abaixo das 2k kcal', xp: 100, coins: 100, type: 'daily', skill: 'health', penalty: true },
+
+        { id: 8, title: 'Levantar antes das 8:30', xp: 50, coins: 100, type: 'bonus', skill: 'health' },
+        { id: 9, title: 'Pegar 15min de Sol', xp: 10, coins: 20, type: 'bonus', skill: 'health' },
+        { id: 10, title: 'Alimentar Amayori', xp: 10, coins: 10, type: 'bonus' },
+        { id: 11, title: 'Alimentar os gatos', xp: 10, coins: 10, type: 'bonus' },
+        { id: 12, title: 'Alimentar os frangos', xp: 10, coins: 10, type: 'bonus' },
+        { id: 13, title: 'Pegar 15min de Sol', xp: 30, coins: 15, type: 'bonus', skill: 'health' },
+        { id: 14, title: 'Beber 1 copo grande de água', xp: 1, coins: 5, type: 'bonus', skill: 'health' },
+        { id: 15, title: 'Beber 1 copo grande de água', xp: 1, coins: 5, type: 'bonus', skill: 'health' },
+        { id: 16, title: 'Beber 1 copo grande de água', xp: 1, coins: 5, type: 'bonus', skill: 'health' },
+        { id: 17, title: 'Beber 1 copo grande de água', xp: 1, coins: 5, type: 'bonus', skill: 'health' },
+        { id: 18, title: 'Café da manhã com menos de 300kcal', xp: 20, coins: 50, type: 'bonus', skill: 'health' },
+        { id: 19, title: 'Almoço com menos de 450kcal', xp: 20, coins: 50, type: 'bonus', skill: 'health' },
+        { id: 20, title: 'Café da tarde com menos de 300kcal', xp: 20, coins: 50, type: 'bonus', skill: 'health' },
+        { id: 21, title: 'Jantar com menos de 450kcal', xp: 20, coins: 50, type: 'bonus', skill: 'health' },
+        { id: 22, title: 'Fazer melhorias na casa, pátio ou carro', xp: 10, coins: 200, type: 'bonus' },
+
+        { id: 23, title: 'Estudar IA ou programação', xp: 50, coins: 50, type: 'levelup', skill: 'tech', energyType: 'mental', energyCost: 30 },
+        { id: 24, title: 'Estudar Negociação ou Oratória', xp: 50, coins: 50, type: 'levelup', skill: 'negotiation', energyType: 'mental', energyCost: 30 },
+        { id: 25, title: 'Estudar Administração', xp: 50, coins: 50, type: 'levelup', skill: 'administration', energyType: 'mental', energyCost: 30 },
+        { id: 26, title: 'Trabalhar na criação de um perk, bot ou produto (+1h)', xp: 50, coins: 150, type: 'levelup', skill: 'ecosystem', energyType: 'mental', energyCost: 50 },
+        { id: 27, title: 'Trabalhar na criação de um bot (+1h)', xp: 50, coins: 150, type: 'levelup', skill: 'ecosystem', energyType: 'mental', energyCost: 50 },
+        { id: 28, title: 'Trabalhar na criação de um produto (+1h)', xp: 50, coins: 150, type: 'levelup', skill: 'ecosystem', energyType: 'mental', energyCost: 50 },
       ],
       perks: [
         { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, TextInput, Modal, Alert } from 'react-native';
-import { ArrowLeft, Plus, Edit2, Trash2, X } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
-import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
+import { COLORS, Fonts } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
+import { useRouter } from 'expo-router';
+import { ArrowLeft, Edit2, Plus, Trash2, X } from 'lucide-react-native';
+import { useState } from 'react';
+import { Alert, Modal, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 type EntityType = 'quests' | 'skills' | 'perks' | 'blueprints' | 'storeItems';
 
@@ -12,10 +12,10 @@ export default function AdminScreen() {
   const [activeTab, setActiveTab] = useState<EntityType>('quests');
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [editingItem, setEditingItem] = useState<any>(null);
-  
+
   // Store state and actions
   const state = useSystemStore();
-  
+
   // Handlers
   const handleEdit = (item: any, key?: string) => {
     setEditingItem(key ? { ...item, _key: key } : { ...item });
@@ -30,13 +30,15 @@ export default function AdminScreen() {
   const handleDelete = (idOrKey: number | string) => {
     Alert.alert('Excluir', 'Tem certeza que deseja excluir?', [
       { text: 'Cancelar', style: 'cancel' },
-      { text: 'Excluir', style: 'destructive', onPress: () => {
-        if (activeTab === 'quests') state.deleteQuest(idOrKey as number);
-        if (activeTab === 'skills') state.deleteSkill(idOrKey as string);
-        if (activeTab === 'perks') state.deletePerk(idOrKey as number);
-        if (activeTab === 'blueprints') state.deleteBlueprint(idOrKey as number);
-        if (activeTab === 'storeItems') state.deleteStoreItem(idOrKey as number);
-      }}
+      {
+        text: 'Excluir', style: 'destructive', onPress: () => {
+          if (activeTab === 'quests') state.deleteQuest(idOrKey as number);
+          if (activeTab === 'skills') state.deleteSkill(idOrKey as string);
+          if (activeTab === 'perks') state.deletePerk(idOrKey as number);
+          if (activeTab === 'blueprints') state.deleteBlueprint(idOrKey as number);
+          if (activeTab === 'storeItems') state.deleteStoreItem(idOrKey as number);
+        }
+      }
     ]);
   };
 
@@ -142,11 +144,11 @@ export default function AdminScreen() {
       {renderList()}
 
       {isModalVisible && (
-        <EntityModal 
-          entityType={activeTab} 
-          initialData={editingItem} 
-          onClose={() => setIsModalVisible(false)} 
-          onSave={handleSave} 
+        <EntityModal
+          entityType={activeTab}
+          initialData={editingItem}
+          onClose={() => setIsModalVisible(false)}
+          onSave={handleSave}
           state={state}
         />
       )}
@@ -215,7 +217,6 @@ const EntityModal = ({ entityType, initialData, onClose, onSave, state }: any) =
             {renderField('title', 'Título')}
             {renderField('xp', 'XP (Recompensa)', 'numeric')}
             {renderField('coins', 'Coins (Recompensa)', 'numeric')}
-            {renderField('time', 'Tempo (ex: Diário, 2h)')}
             {renderSelectField('type', 'Tipo', [
               { label: 'Diária', value: 'daily' },
               { label: 'Bônus', value: 'bonus' },
@@ -239,11 +240,6 @@ const EntityModal = ({ entityType, initialData, onClose, onSave, state }: any) =
           <>
             {renderField('_key', 'ID da Skill (ex: backend)')}
             {renderField('name', 'Nome (ex: Engenharia Backend)')}
-            {renderSelectField('type', 'Tipo', [
-              { label: 'Dev', value: 'dev' },
-              { label: 'Health', value: 'health' },
-              { label: 'Business', value: 'business' }
-            ])}
           </>
         );
       case 'perks':
