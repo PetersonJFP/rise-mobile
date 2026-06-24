@@ -29,6 +29,7 @@ export interface Quest {
   completed: boolean;
   type: 'daily' | 'bonus' | 'levelup';
   skill?: string;
+  penalty?: boolean;
 }
 
 export interface StoreItem {
@@ -81,6 +82,7 @@ export interface SystemStore {
   recordBossFailure: () => void;
   generateAIFeedback: () => void;
   acceptPenalty: () => void;
+  endDay: () => void;
 }
 
 export const useSystemStore = create<SystemStore>()(
@@ -103,7 +105,7 @@ export const useSystemStore = create<SystemStore>()(
         negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
       },
       quests: [
-        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition' },
+        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition', penalty: true },
         { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily', skill: 'fitness' },
         { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
         { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
@@ -171,7 +173,7 @@ export const useSystemStore = create<SystemStore>()(
             ...newPlayer,
             level: player.level + 1,
             xp: newXp - player.nextLevelXp,
-            nextLevelXp: player.nextLevelXp + 200,
+            nextLevelXp: player.nextLevelXp,
           };
           showSystemMessage('NÍVEL ACIMA', `+${quest.coins} Coins`);
         } else {
@@ -244,6 +246,34 @@ export const useSystemStore = create<SystemStore>()(
         const { showSystemMessage } = get();
         set({ bossState: { status: 'idle', activeBlueprintId: null } });
         showSystemMessage('PENALIDADE ACEITA', 'Missões preparatórias geradas.');
+      },
+
+      endDay: () => {
+        const { quests, player, showSystemMessage } = get();
+        let penaltyXp = 0;
+
+        const updatedQuests = quests.map((q) => {
+          if ((q.type === 'daily' || q.type === 'bonus') && !q.completed && q.penalty) {
+            penaltyXp += q.xp * 2;
+          }
+          if (q.type === 'daily' || q.type === 'bonus') {
+            return { ...q, completed: false };
+          }
+          return q;
+        });
+
+        let newXp = Math.max(0, player.xp - penaltyXp);
+
+        set({
+          quests: updatedQuests,
+          player: { ...player, xp: newXp }
+        });
+
+        if (penaltyXp > 0) {
+          showSystemMessage('DIA FINALIZADO', `Penalidade aplicada: -${penaltyXp} XP`);
+        } else {
+          showSystemMessage('DIA FINALIZADO', 'Missões diárias e bônus resetadas.');
+        }
       },
     }),
     {

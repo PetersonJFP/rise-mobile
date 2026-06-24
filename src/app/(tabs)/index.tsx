@@ -10,6 +10,7 @@ export default function DashboardScreen() {
   const player = useSystemStore((state) => state.player);
   const quests = useSystemStore((state) => state.quests);
   const completeQuest = useSystemStore((state) => state.completeQuest);
+  const endDay = useSystemStore((state) => state.endDay);
 
   const renderQuestSection = (title: string, icon: React.ReactNode, type: 'daily' | 'bonus' | 'levelup') => {
     const filteredQuests = quests.filter((q) => q.type === type);
@@ -45,6 +46,9 @@ export default function DashboardScreen() {
                 </Text>
                 <View style={styles.questRewardContainer}>
                   <Text style={styles.questRewardText}>💰 {quest.xp} XP | 🪙 {quest.coins} Coins</Text>
+                  {quest.penalty && (
+                    <Text style={[styles.questRewardText, { color: COLORS.danger, marginLeft: 8 }]}>⚠️ Penalidade (2x)</Text>
+                  )}
                 </View>
               </View>
 
@@ -104,6 +108,10 @@ export default function DashboardScreen() {
       {renderQuestSection('Missões Diárias', <BookOpen color={COLORS.primary} size={20} />, 'daily')}
       {renderQuestSection('Missões Bônus', <Star color={COLORS.warning} size={20} />, 'bonus')}
       {renderQuestSection('Missões de Up', <Zap color={COLORS.info} size={20} />, 'levelup')}
+
+      <TouchableOpacity activeOpacity={0.7} style={styles.endDayButton} onPress={endDay}>
+        <Text style={styles.endDayButtonText}>FINALIZAR O DIA</Text>
+      </TouchableOpacity>
     </ScreenWrapper>
   );
 }
@@ -268,5 +276,22 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.mono,
     fontSize: 12,
     fontWeight: 'bold',
+  },
+  endDayButton: {
+    backgroundColor: 'rgba(220, 38, 38, 0.1)', // danger/10
+    borderColor: COLORS.danger,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 16,
+    alignItems: 'center',
+    marginTop: 24,
+    marginBottom: 40,
+  },
+  endDayButtonText: {
+    color: COLORS.danger,
+    fontFamily: Fonts.sans,
+    fontSize: 14,
+    fontWeight: 'bold',
+    letterSpacing: 2,
   },
 });
