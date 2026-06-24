@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Cpu, Activity, BookOpen, ChevronRight, CheckCircle } from 'lucide-react-native';
+import { Cpu, Activity, BookOpen, ChevronRight, CheckCircle, Star, Zap } from 'lucide-react-native';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
@@ -11,43 +11,19 @@ export default function DashboardScreen() {
   const quests = useSystemStore((state) => state.quests);
   const completeQuest = useSystemStore((state) => state.completeQuest);
 
-  return (
-    <ScreenWrapper>
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Atributos Base</Text>
-        <View style={styles.statsCard}>
-          <View style={styles.statRow}>
-            <View style={styles.statHeader}>
-              <View style={styles.statLabelContainer}>
-                <Cpu color={COLORS.info} size={16} />
-                <Text style={[styles.statLabel, { color: COLORS.info }]}>Foco Mental</Text>
-              </View>
-              <Text style={styles.statValue}>{player.focus}/100</Text>
-            </View>
-            <ProgressBar current={player.focus} max={100} color={COLORS.info} glowColor={COLORS.info} />
-          </View>
-          
-          <View style={styles.statRow}>
-            <View style={styles.statHeader}>
-              <View style={styles.statLabelContainer}>
-                <Activity color={COLORS.danger} size={16} />
-                <Text style={[styles.statLabel, { color: COLORS.danger }]}>Vitalidade</Text>
-              </View>
-              <Text style={styles.statValue}>{player.vitality}/100</Text>
-            </View>
-            <ProgressBar current={player.vitality} max={100} color={COLORS.danger} glowColor={COLORS.danger} />
-          </View>
-        </View>
-      </View>
+  const renderQuestSection = (title: string, icon: React.ReactNode, type: 'daily' | 'bonus' | 'levelup') => {
+    const filteredQuests = quests.filter((q) => q.type === type);
+    if (filteredQuests.length === 0) return null;
 
+    return (
       <View style={styles.section}>
         <View style={styles.questsHeader}>
-          <BookOpen color={COLORS.primary} size={20} />
-          <Text style={styles.questsTitle}>Missões Diárias</Text>
+          {icon}
+          <Text style={styles.questsTitle}>{title}</Text>
         </View>
 
         <View style={styles.questsList}>
-          {quests.map((quest) => (
+          {filteredQuests.map((quest) => (
             <View
               key={quest.id}
               style={[
@@ -87,6 +63,41 @@ export default function DashboardScreen() {
           ))}
         </View>
       </View>
+    );
+  };
+
+  return (
+    <ScreenWrapper>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Atributos Base</Text>
+        <View style={styles.statsCard}>
+          <View style={styles.statRow}>
+            <View style={styles.statHeader}>
+              <View style={styles.statLabelContainer}>
+                <Cpu color={COLORS.info} size={16} />
+                <Text style={[styles.statLabel, { color: COLORS.info }]}>Foco Mental</Text>
+              </View>
+              <Text style={styles.statValue}>{player.focus}/100</Text>
+            </View>
+            <ProgressBar current={player.focus} max={100} color={COLORS.info} glowColor={COLORS.info} />
+          </View>
+          
+          <View style={styles.statRow}>
+            <View style={styles.statHeader}>
+              <View style={styles.statLabelContainer}>
+                <Activity color={COLORS.danger} size={16} />
+                <Text style={[styles.statLabel, { color: COLORS.danger }]}>Vitalidade</Text>
+              </View>
+              <Text style={styles.statValue}>{player.vitality}/100</Text>
+            </View>
+            <ProgressBar current={player.vitality} max={100} color={COLORS.danger} glowColor={COLORS.danger} />
+          </View>
+        </View>
+      </View>
+
+      {renderQuestSection('Missões Diárias', <BookOpen color={COLORS.primary} size={20} />, 'daily')}
+      {renderQuestSection('Missões Bônus', <Star color={COLORS.warning} size={20} />, 'bonus')}
+      {renderQuestSection('Missões de Up', <Zap color={COLORS.info} size={20} />, 'levelup')}
     </ScreenWrapper>
   );
 }

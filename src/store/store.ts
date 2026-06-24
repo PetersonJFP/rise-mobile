@@ -26,6 +26,7 @@ export interface Quest {
   xp: number;
   time: string;
   completed: boolean;
+  type: 'daily' | 'bonus' | 'levelup';
 }
 
 export interface Perk {
@@ -92,9 +93,11 @@ export const useSystemStore = create<SystemStore>()(
         negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
       },
       quests: [
-        { id: 1, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 50, time: '2h', completed: false },
-        { id: 2, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, time: 'Diário', completed: false },
-        { id: 3, title: 'Gravar áudio em Inglês', category: 'Influência', xp: 15, time: '15m', completed: false },
+        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, time: 'Diário', completed: false, type: 'daily' },
+        { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, time: 'Diário', completed: false, type: 'daily' },
+        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, time: 'Único', completed: false, type: 'bonus' },
+        { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, time: 'Único', completed: false, type: 'bonus' },
+        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, time: '2h', completed: false, type: 'levelup' },
       ],
       perks: [
         { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
