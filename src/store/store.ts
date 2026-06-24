@@ -29,6 +29,7 @@ export interface Quest {
   time: string;
   completed: boolean;
   type: 'daily' | 'bonus' | 'levelup';
+  skill?: string;
 }
 
 export interface StoreItem {
@@ -105,11 +106,11 @@ export const useSystemStore = create<SystemStore>()(
         negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
       },
       quests: [
-        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily' },
-        { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily' },
-        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus' },
-        { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus' },
-        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup' },
+        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition' },
+        { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily', skill: 'fitness' },
+        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
+        { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus', skill: 'fitness' },
+        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup', skill: 'backend' },
       ],
       perks: [
         { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
@@ -142,13 +143,31 @@ export const useSystemStore = create<SystemStore>()(
       },
 
       completeQuest: (id) => {
-        const { quests, player, showSystemMessage } = get();
+        const { quests, player, skills, showSystemMessage } = get();
         const quest = quests.find((q) => q.id === id);
         if (!quest || quest.completed) return;
 
         const updatedQuests = quests.map((q) => (q.id === id ? { ...q, completed: true } : q));
         let newXp = player.xp + quest.xp;
         let newPlayer = { ...player, coins: player.coins + quest.coins };
+
+        let updatedSkills = { ...skills };
+        if (quest.skill && updatedSkills[quest.skill]) {
+          const skillObj = updatedSkills[quest.skill];
+          let newSkillXp = skillObj.xp + quest.xp;
+          let newSkillLevel = skillObj.level;
+
+          if (newSkillXp >= 100) {
+            newSkillLevel += Math.floor(newSkillXp / 100);
+            newSkillXp = newSkillXp % 100;
+          }
+
+          updatedSkills[quest.skill] = {
+            ...skillObj,
+            level: newSkillLevel,
+            xp: newSkillXp
+          };
+        }
 
         if (newXp >= player.nextLevelXp) {
           newPlayer = {
@@ -164,7 +183,7 @@ export const useSystemStore = create<SystemStore>()(
           showSystemMessage('MISSÃO CONCLUÍDA', `+${quest.xp} XP | +${quest.coins} Coins`);
         }
 
-        set({ quests: updatedQuests, player: newPlayer });
+        set({ quests: updatedQuests, player: newPlayer, skills: updatedSkills });
       },
 
       purchasePerk: (perkId) => {
@@ -186,7 +205,7 @@ export const useSystemStore = create<SystemStore>()(
       purchaseStoreItem: (itemId) => {
         const { storeItems, player, showSystemMessage } = get();
         const item = storeItems.find((i) => i.id === itemId);
-        
+
         if (item && player.coins >= item.cost) {
           set({
             player: { ...player, coins: player.coins - item.cost }
