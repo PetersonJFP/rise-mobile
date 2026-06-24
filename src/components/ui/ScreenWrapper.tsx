@@ -1,7 +1,7 @@
 import { COLORS, Fonts } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
 import { useRouter } from 'expo-router';
-import { User } from 'lucide-react-native';
+import { Coins, User } from 'lucide-react-native';
 import React from 'react';
 import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
@@ -26,6 +26,10 @@ export const ScreenWrapper: React.FC<{ children: React.ReactNode }> = ({ childre
         </View>
 
         <View style={styles.xpContainer}>
+          <View style={styles.coinsBadge}>
+            <Coins color={COLORS.warning} size={10} />
+            <Text style={styles.coinsBadgeText}>{player.coins} Coins</Text>
+          </View>
           <Text style={styles.xpText}>XP: {player.xp}/{player.nextLevelXp}</Text>
           <View style={styles.xpBarBackground}>
             <View style={[styles.xpBarFill, { width: `${xpPercentage}%` }]} />
@@ -120,6 +124,24 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.8,
     shadowRadius: 8,
     elevation: 3,
+  },
+  coinsBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(234, 179, 8, 0.1)',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(234, 179, 8, 0.3)',
+    gap: 4,
+    marginBottom: 6,
+  },
+  coinsBadgeText: {
+    color: COLORS.warning,
+    fontFamily: Fonts.mono,
+    fontSize: 10,
+    fontWeight: 'bold',
   },
   scrollView: {
     flex: 1,

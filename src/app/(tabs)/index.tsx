@@ -76,13 +76,7 @@ export default function DashboardScreen() {
   return (
     <ScreenWrapper>
       <View style={styles.section}>
-        <View style={styles.sectionHeaderWithCoins}>
-          <Text style={styles.sectionTitleNoMargin}>Atributos Base</Text>
-          <View style={styles.coinsBadge}>
-            <Coins color={COLORS.warning} size={14} />
-            <Text style={styles.coinsBadgeText}>{player.coins} Coins</Text>
-          </View>
-        </View>
+        <Text style={styles.sectionTitle}>Atributos Base</Text>
         <View style={styles.statsCard}>
           <View style={styles.statRow}>
             <View style={styles.statHeader}>
@@ -236,37 +230,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...SHADOWS.primaryGlow,
     shadowOpacity: 0.5,
-  },
-  sectionHeaderWithCoins: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionTitleNoMargin: {
-    color: COLORS.textSecondary,
-    fontFamily: Fonts.sans,
-    fontSize: 12,
-    fontWeight: 'bold',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  coinsBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(234, 179, 8, 0.1)',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: 'rgba(234, 179, 8, 0.3)',
-    gap: 4,
-  },
-  coinsBadgeText: {
-    color: COLORS.warning,
-    fontFamily: Fonts.mono,
-    fontSize: 12,
-    fontWeight: 'bold',
   },
   endDayButton: {
     backgroundColor: 'rgba(220, 38, 38, 0.1)', // danger/10
