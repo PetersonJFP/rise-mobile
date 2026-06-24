@@ -179,7 +179,7 @@ export const useSystemStore = create<SystemStore>()(
         { id: 2, title: 'Jogar Videogame', description: '1 hora de gameplay em qualquer jogo.', cost: 100 },
         { id: 3, title: 'Comprar Jogo Novo', description: 'Permissão para adquirir um game que você queria.', cost: 3000 },
         { id: 4, title: 'Refeição Livre', description: 'Pode furar a dieta em uma refeição sem culpa.', cost: 1500 },
-        { id: 5, title: 'Refeições sem anotações', description: 'Pode comer livremente sem anotar as calorias durante três dias.', cost: 1500 },
+        { id: 5, title: 'Pausa nas anotações', description: 'Pode comer livremente sem anotar as calorias durante três dias.', cost: 1500 },
       ],
       bossState: { status: 'idle', activeBlueprintId: null },
       systemMessage: null,
