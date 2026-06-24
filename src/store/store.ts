@@ -85,6 +85,27 @@ export interface SystemStore {
   generateAIFeedback: () => void;
   acceptPenalty: () => void;
   endDay: () => void;
+
+  // Admin CRUD Actions
+  addQuest: (quest: Omit<Quest, 'id'>) => void;
+  updateQuest: (quest: Quest) => void;
+  deleteQuest: (id: number) => void;
+
+  addSkill: (key: string, skill: Skill) => void;
+  updateSkill: (key: string, skill: Skill) => void;
+  deleteSkill: (key: string) => void;
+
+  addPerk: (perk: Omit<Perk, 'id'>) => void;
+  updatePerk: (perk: Perk) => void;
+  deletePerk: (id: number) => void;
+
+  addBlueprint: (blueprint: Omit<Bot, 'id'>) => void;
+  updateBlueprint: (blueprint: Bot) => void;
+  deleteBlueprint: (id: number) => void;
+
+  addStoreItem: (item: Omit<StoreItem, 'id'>) => void;
+  updateStoreItem: (item: StoreItem) => void;
+  deleteStoreItem: (id: number) => void;
 }
 
 export const useSystemStore = create<SystemStore>()(
@@ -285,6 +306,78 @@ export const useSystemStore = create<SystemStore>()(
         } else {
           showSystemMessage('DIA FINALIZADO', 'Missões diárias e bônus resetadas.');
         }
+      },
+
+      // Admin CRUD Implementations
+      addQuest: (quest) => {
+        const { quests } = get();
+        const nextId = quests.length > 0 ? Math.max(...quests.map(q => q.id)) + 1 : 1;
+        set({ quests: [...quests, { ...quest, id: nextId }] });
+      },
+      updateQuest: (quest) => {
+        const { quests } = get();
+        set({ quests: quests.map(q => q.id === quest.id ? quest : q) });
+      },
+      deleteQuest: (id) => {
+        const { quests } = get();
+        set({ quests: quests.filter(q => q.id !== id) });
+      },
+
+      addSkill: (key, skill) => {
+        const { skills } = get();
+        set({ skills: { ...skills, [key]: skill } });
+      },
+      updateSkill: (key, skill) => {
+        const { skills } = get();
+        set({ skills: { ...skills, [key]: skill } });
+      },
+      deleteSkill: (key) => {
+        const { skills } = get();
+        const newSkills = { ...skills };
+        delete newSkills[key];
+        set({ skills: newSkills });
+      },
+
+      addPerk: (perk) => {
+        const { perks } = get();
+        const nextId = perks.length > 0 ? Math.max(...perks.map(p => p.id)) + 1 : 1;
+        set({ perks: [...perks, { ...perk, id: nextId }] });
+      },
+      updatePerk: (perk) => {
+        const { perks } = get();
+        set({ perks: perks.map(p => p.id === perk.id ? perk : p) });
+      },
+      deletePerk: (id) => {
+        const { perks } = get();
+        set({ perks: perks.filter(p => p.id !== id) });
+      },
+
+      addBlueprint: (blueprint) => {
+        const { blueprints } = get();
+        const nextId = blueprints.length > 0 ? Math.max(...blueprints.map(b => b.id)) + 1 : 1;
+        set({ blueprints: [...blueprints, { ...blueprint, id: nextId }] });
+      },
+      updateBlueprint: (blueprint) => {
+        const { blueprints } = get();
+        set({ blueprints: blueprints.map(b => b.id === blueprint.id ? blueprint : b) });
+      },
+      deleteBlueprint: (id) => {
+        const { blueprints } = get();
+        set({ blueprints: blueprints.filter(b => b.id !== id) });
+      },
+
+      addStoreItem: (item) => {
+        const { storeItems } = get();
+        const nextId = storeItems.length > 0 ? Math.max(...storeItems.map(i => i.id)) + 1 : 1;
+        set({ storeItems: [...storeItems, { ...item, id: nextId }] });
+      },
+      updateStoreItem: (item) => {
+        const { storeItems } = get();
+        set({ storeItems: storeItems.map(i => i.id === item.id ? item : i) });
+      },
+      deleteStoreItem: (id) => {
+        const { storeItems } = get();
+        set({ storeItems: storeItems.filter(i => i.id !== id) });
       },
     }),
     {

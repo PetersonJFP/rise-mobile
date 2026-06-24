@@ -1,26 +1,30 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, SafeAreaView } from 'react-native';
-import { User } from 'lucide-react-native';
 import { COLORS, Fonts } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
+import { useRouter } from 'expo-router';
+import { User } from 'lucide-react-native';
+import React from 'react';
+import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export const ScreenWrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const player = useSystemStore((state) => state.player);
   const xpPercentage = (player.xp / player.nextLevelXp) * 100;
+  const router = useRouter();
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.header}>
         <View style={styles.playerInfo}>
-          <View style={styles.avatarContainer}>
-            <User color={COLORS.primary} size={24} />
-          </View>
+          <TouchableOpacity activeOpacity={0.8} onPress={() => router.push('/admin')}>
+            <View style={styles.avatarContainer}>
+              <User color={COLORS.primary} size={24} />
+            </View>
+          </TouchableOpacity>
           <View>
             <Text style={styles.playerName}>JOGADOR</Text>
             <Text style={styles.playerLevel}>Nível {player.level}</Text>
           </View>
         </View>
-        
+
         <View style={styles.xpContainer}>
           <Text style={styles.xpText}>XP: {player.xp}/{player.nextLevelXp}</Text>
           <View style={styles.xpBarBackground}>
