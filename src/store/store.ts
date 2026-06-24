@@ -120,11 +120,11 @@ export const useSystemStore = create<SystemStore>()(
         coins: 0,
       },
       skills: {
-        backend: { name: 'Engenharia Backend', level: 34, xp: 1, type: 'dev' },
-        mobile: { name: 'Engenharia Mobile', level: 20, xp: 10, type: 'dev' },
-        nutrition: { name: 'Nutrição & Dieta', level: 45, xp: 80, type: 'health' },
-        fitness: { name: 'Condicionamento Físico', level: 18, xp: 50, type: 'health' },
-        negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
+        backend: { name: 'Engenharia Backend', level: 1, xp: 0, type: 'dev' },
+        mobile: { name: 'Engenharia Mobile', level: 1, xp: 0, type: 'dev' },
+        nutrition: { name: 'Nutrição & Dieta', level: 1, xp: 0, type: 'health' },
+        fitness: { name: 'Condicionamento Físico', level: 1, xp: 0, type: 'health' },
+        negotiation: { name: 'Negociação', level: 1, xp: 0, type: 'business' },
       },
       quests: [
         { id: 1, title: 'Bater 120g de Proteína', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily', skill: 'nutrition', penalty: true, energyType: 'physical', energyCost: 5 },
