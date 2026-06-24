@@ -1,9 +1,8 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
-import { ShoppingCart, Coins } from 'lucide-react-native';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
+import { Coins, ShoppingCart } from 'lucide-react-native';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function StoreScreen() {
   const player = useSystemStore((state) => state.player);
@@ -15,7 +14,7 @@ export default function StoreScreen() {
       <View style={styles.header}>
         <View style={styles.headerTitleContainer}>
           <ShoppingCart color={COLORS.primary} size={24} />
-          <Text style={styles.title}>Mercado Clandestino</Text>
+          <Text style={styles.title}>Loja</Text>
         </View>
         <View style={styles.coinsContainer}>
           <Coins color={COLORS.warning} size={18} />
