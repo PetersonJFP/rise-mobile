@@ -10,6 +10,7 @@ export interface PlayerState {
   vitality: number;
   influence: number;
   perkPoints: number;
+  coins: number;
 }
 
 export interface Skill {
@@ -24,9 +25,17 @@ export interface Quest {
   title: string;
   category: string;
   xp: number;
+  coins: number;
   time: string;
   completed: boolean;
   type: 'daily' | 'bonus' | 'levelup';
+}
+
+export interface StoreItem {
+  id: number;
+  title: string;
+  description: string;
+  cost: number;
 }
 
 export interface Perk {
@@ -58,6 +67,7 @@ export interface SystemStore {
   perks: Perk[];
   bots: Bot[];
   blueprints: Bot[];
+  storeItems: StoreItem[];
   bossState: { status: 'idle' | 'fighting' | 'failed' | 'ai_feedback'; activeBlueprintId: number | null };
   systemMessage: SystemMessage | null;
 
@@ -66,6 +76,7 @@ export interface SystemStore {
   showSystemMessage: (title: string, subtitle: string) => void;
   completeQuest: (id: number) => void;
   purchasePerk: (perkId: number) => void;
+  purchaseStoreItem: (itemId: number) => void;
   initiateBossFight: (blueprintId: number) => void;
   recordBossVictory: () => void;
   recordBossFailure: () => void;
@@ -84,6 +95,7 @@ export const useSystemStore = create<SystemStore>()(
         vitality: 80,
         influence: 30,
         perkPoints: 1,
+        coins: 0,
       },
       skills: {
         backend: { name: 'Engenharia Backend', level: 34, xp: 1, type: 'dev' },
@@ -93,11 +105,11 @@ export const useSystemStore = create<SystemStore>()(
         negotiation: { name: 'Negociação', level: 12, xp: 20, type: 'business' },
       },
       quests: [
-        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, time: 'Diário', completed: false, type: 'daily' },
-        { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, time: 'Diário', completed: false, type: 'daily' },
-        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, time: 'Único', completed: false, type: 'bonus' },
-        { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, time: 'Único', completed: false, type: 'bonus' },
-        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, time: '2h', completed: false, type: 'levelup' },
+        { id: 1, title: 'Bater 120g de Proteína', category: 'Nutrição', xp: 20, coins: 10, time: 'Diário', completed: false, type: 'daily' },
+        { id: 2, title: 'Beber 3L de Água', category: 'Saúde', xp: 10, coins: 5, time: 'Diário', completed: false, type: 'daily' },
+        { id: 3, title: 'Levantar 05:00', category: 'Disciplina', xp: 50, coins: 30, time: 'Único', completed: false, type: 'bonus' },
+        { id: 4, title: 'Pegar 15min de Sol', category: 'Saúde', xp: 30, coins: 15, time: 'Único', completed: false, type: 'bonus' },
+        { id: 5, title: 'Desenvolver rotas da API (Go)', category: 'Backend', xp: 150, coins: 100, time: '2h', completed: false, type: 'levelup' },
       ],
       perks: [
         { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
@@ -112,6 +124,12 @@ export const useSystemStore = create<SystemStore>()(
       blueprints: [
         { id: 201, name: 'Bot Analista Financeiro', rank: 'A', status: 'Locked', desc: 'Construir robô que faz web scraping da bolsa e notifica no Telegram.', requiredPerks: [2, 3] },
         { id: 202, name: 'Bot Rastreador de Oportunidades', rank: 'B', status: 'Locked', desc: 'Criar robô concorrente para monitorar dezenas de sites de freela.', requiredPerks: [1] },
+      ],
+      storeItems: [
+        { id: 1, title: '1 Hora de Ócio', description: 'Tempo livre sem culpa.', cost: 50 },
+        { id: 2, title: 'Jogar Videogame', description: '1 hora de gameplay em qualquer jogo.', cost: 80 },
+        { id: 3, title: 'Comprar Jogo Novo', description: 'Permissão para adquirir um game que você queria.', cost: 500 },
+        { id: 4, title: 'Refeição Livre', description: 'Pode furar a dieta em uma refeição sem culpa.', cost: 200 },
       ],
       bossState: { status: 'idle', activeBlueprintId: null },
       systemMessage: null,
@@ -130,20 +148,20 @@ export const useSystemStore = create<SystemStore>()(
 
         const updatedQuests = quests.map((q) => (q.id === id ? { ...q, completed: true } : q));
         let newXp = player.xp + quest.xp;
-        let newPlayer = { ...player };
+        let newPlayer = { ...player, coins: player.coins + quest.coins };
 
         if (newXp >= player.nextLevelXp) {
           newPlayer = {
-            ...player,
+            ...newPlayer,
             level: player.level + 1,
             xp: newXp - player.nextLevelXp,
             nextLevelXp: player.nextLevelXp + 200,
             perkPoints: player.perkPoints + 1,
           };
-          showSystemMessage('NÍVEL ACIMA', `+1 Ponto de Perk Adquirido`);
+          showSystemMessage('NÍVEL ACIMA', `+1 Ponto de Perk | +${quest.coins} Coins`);
         } else {
           newPlayer.xp = newXp;
-          showSystemMessage('MISSÃO CONCLUÍDA', `+${quest.xp} XP Adquirido`);
+          showSystemMessage('MISSÃO CONCLUÍDA', `+${quest.xp} XP | +${quest.coins} Coins`);
         }
 
         set({ quests: updatedQuests, player: newPlayer });
@@ -162,6 +180,20 @@ export const useSystemStore = create<SystemStore>()(
           showSystemMessage('VANTAGEM ADQUIRIDA', `Novo Perk Desbloqueado`);
         } else if (perk && player.perkPoints < (perk.cost || 0)) {
           showSystemMessage('PONTOS INSUFICIENTES', `Requer ${perk.cost} Pontos.`);
+        }
+      },
+
+      purchaseStoreItem: (itemId) => {
+        const { storeItems, player, showSystemMessage } = get();
+        const item = storeItems.find((i) => i.id === itemId);
+        
+        if (item && player.coins >= item.cost) {
+          set({
+            player: { ...player, coins: player.coins - item.cost }
+          });
+          showSystemMessage('COMPRA REALIZADA', `${item.title} adquirido!`);
+        } else if (item) {
+          showSystemMessage('COINS INSUFICIENTES', `Você precisa de ${item.cost} Coins.`);
         }
       },
 

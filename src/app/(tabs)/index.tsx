@@ -1,10 +1,10 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Cpu, Activity, BookOpen, ChevronRight, CheckCircle, Star, Zap } from 'lucide-react-native';
-import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
+import { Activity, BookOpen, CheckCircle, ChevronRight, Coins, Cpu, Star, Zap } from 'lucide-react-native';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function DashboardScreen() {
   const player = useSystemStore((state) => state.player);
@@ -44,7 +44,7 @@ export default function DashboardScreen() {
                   {quest.title}
                 </Text>
                 <View style={styles.questRewardContainer}>
-                  <Text style={styles.questRewardText}>💰 {quest.xp} XP</Text>
+                  <Text style={styles.questRewardText}>💰 {quest.xp} XP | 🪙 {quest.coins} Coins</Text>
                 </View>
               </View>
 
@@ -69,7 +69,13 @@ export default function DashboardScreen() {
   return (
     <ScreenWrapper>
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Atributos Base</Text>
+        <View style={styles.sectionHeaderWithCoins}>
+          <Text style={styles.sectionTitleNoMargin}>Atributos Base</Text>
+          <View style={styles.coinsBadge}>
+            <Coins color={COLORS.warning} size={14} />
+            <Text style={styles.coinsBadgeText}>{player.coins} Coins</Text>
+          </View>
+        </View>
         <View style={styles.statsCard}>
           <View style={styles.statRow}>
             <View style={styles.statHeader}>
@@ -81,7 +87,7 @@ export default function DashboardScreen() {
             </View>
             <ProgressBar current={player.focus} max={100} color={COLORS.info} glowColor={COLORS.info} />
           </View>
-          
+
           <View style={styles.statRow}>
             <View style={styles.statHeader}>
               <View style={styles.statLabelContainer}>
@@ -231,5 +237,36 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...SHADOWS.primaryGlow,
     shadowOpacity: 0.5,
+  },
+  sectionHeaderWithCoins: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  sectionTitleNoMargin: {
+    color: COLORS.textSecondary,
+    fontFamily: Fonts.sans,
+    fontSize: 12,
+    fontWeight: 'bold',
+    textTransform: 'uppercase',
+    letterSpacing: 1,
+  },
+  coinsBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(234, 179, 8, 0.1)',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(234, 179, 8, 0.3)',
+    gap: 4,
+  },
+  coinsBadgeText: {
+    color: COLORS.warning,
+    fontFamily: Fonts.mono,
+    fontSize: 12,
+    fontWeight: 'bold',
   },
 });

@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Shield, TrendingUp, Star, Server } from 'lucide-react-native';
+import { Shield, TrendingUp, Star, Server, ShoppingCart } from 'lucide-react-native';
 import { COLORS, Fonts } from '@/constants/theme';
 import { View, StyleSheet } from 'react-native';
 
@@ -66,6 +66,17 @@ export default function TabLayout() {
           tabBarIcon: ({ color, focused }) => (
             <View style={focused ? styles.activeIcon : null}>
               <Server color={color} size={20} />
+            </View>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="store"
+        options={{
+          title: 'Loja',
+          tabBarIcon: ({ color, focused }) => (
+            <View style={focused ? styles.activeIcon : null}>
+              <ShoppingCart color={color} size={20} />
             </View>
           ),
         }}
