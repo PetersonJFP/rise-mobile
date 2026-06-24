@@ -9,7 +9,6 @@ export interface PlayerState {
   focus: number;
   vitality: number;
   influence: number;
-  perkPoints: number;
   coins: number;
 }
 
@@ -44,7 +43,6 @@ export interface Perk {
   name: string;
   category: string;
   acquired: boolean;
-  cost?: number;
 }
 
 export interface Bot {
@@ -95,7 +93,6 @@ export const useSystemStore = create<SystemStore>()(
         focus: 60,
         vitality: 80,
         influence: 30,
-        perkPoints: 1,
         coins: 0,
       },
       skills: {
@@ -115,8 +112,8 @@ export const useSystemStore = create<SystemStore>()(
       perks: [
         { id: 1, name: 'Lógica Concorrente (Goroutines)', category: 'Engenharia', acquired: true },
         { id: 2, name: 'O Mensageiro (APIs WhatsApp/Telegram)', category: 'Infra', acquired: true },
-        { id: 3, name: 'Sentinela de Dados (Web Scraping Avançado)', category: 'Engenharia', acquired: false, cost: 1 },
-        { id: 4, name: 'Língua Franca (Entrevista em Inglês)', category: 'Empreendedorismo', acquired: false, cost: 2 },
+        { id: 3, name: 'Sentinela de Dados (Web Scraping Avançado)', category: 'Engenharia', acquired: false },
+        { id: 4, name: 'Língua Franca (Entrevista em Inglês)', category: 'Empreendedorismo', acquired: false },
       ],
       bots: [
         { id: 101, name: 'Bot Headhunter', rank: 'B', status: 'Ativo', desc: 'Monitorando vagas remotas na AWS.', requiredPerks: [2, 3] },
@@ -175,9 +172,8 @@ export const useSystemStore = create<SystemStore>()(
             level: player.level + 1,
             xp: newXp - player.nextLevelXp,
             nextLevelXp: player.nextLevelXp + 200,
-            perkPoints: player.perkPoints + 1,
           };
-          showSystemMessage('NÍVEL ACIMA', `+1 Ponto de Perk | +${quest.coins} Coins`);
+          showSystemMessage('NÍVEL ACIMA', `+${quest.coins} Coins`);
         } else {
           newPlayer.xp = newXp;
           showSystemMessage('MISSÃO CONCLUÍDA', `+${quest.xp} XP | +${quest.coins} Coins`);
@@ -187,18 +183,15 @@ export const useSystemStore = create<SystemStore>()(
       },
 
       purchasePerk: (perkId) => {
-        const { perks, player, showSystemMessage } = get();
+        const { perks, showSystemMessage } = get();
         const perk = perks.find((p) => p.id === perkId);
 
-        if (perk && !perk.acquired && player.perkPoints >= (perk.cost || 0)) {
+        if (perk && !perk.acquired) {
           const updatedPerks = perks.map((p) => (p.id === perkId ? { ...p, acquired: true } : p));
           set({
             perks: updatedPerks,
-            player: { ...player, perkPoints: player.perkPoints - (perk.cost || 0) },
           });
           showSystemMessage('VANTAGEM ADQUIRIDA', `Novo Perk Desbloqueado`);
-        } else if (perk && player.perkPoints < (perk.cost || 0)) {
-          showSystemMessage('PONTOS INSUFICIENTES', `Requer ${perk.cost} Pontos.`);
         }
       },
 

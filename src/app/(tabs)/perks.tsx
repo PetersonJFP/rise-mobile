@@ -1,12 +1,10 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Star, CheckCircle } from 'lucide-react-native';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
-import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
+import { COLORS, Fonts } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
+import { CheckCircle, Star } from 'lucide-react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function PerksScreen() {
-  const player = useSystemStore((state) => state.player);
   const perks = useSystemStore((state) => state.perks);
   const purchasePerk = useSystemStore((state) => state.purchasePerk);
 
@@ -23,16 +21,12 @@ export default function PerksScreen() {
           </View>
           <Text style={styles.subtitle}>Conhecimentos teóricos isolados.</Text>
         </View>
-        <View style={styles.pointsBadge}>
-          <Text style={styles.pointsText}>Pontos: {player.perkPoints}</Text>
-        </View>
       </View>
 
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Disponíveis para Estudo</Text>
         <View style={styles.perkList}>
           {availablePerks.map((perk) => {
-            const canAfford = player.perkPoints >= (perk.cost || 0);
             return (
               <View key={perk.id} style={styles.perkCard}>
                 <View style={styles.perkInfo}>
@@ -41,20 +35,19 @@ export default function PerksScreen() {
                 </View>
                 <TouchableOpacity
                   activeOpacity={0.7}
-                  disabled={!canAfford}
                   onPress={() => purchasePerk(perk.id)}
                   style={[
                     styles.purchaseButton,
-                    canAfford ? styles.purchaseButtonActive : styles.purchaseButtonDisabled,
+                    styles.purchaseButtonActive,
                   ]}
                 >
                   <Text
                     style={[
                       styles.purchaseButtonText,
-                      canAfford ? styles.purchaseButtonTextActive : styles.purchaseButtonTextDisabled,
+                      styles.purchaseButtonTextActive,
                     ]}
                   >
-                    Custo: {perk.cost} Pt
+                    Adquirir
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -108,21 +101,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.sans,
     fontSize: 12,
     marginTop: 4,
-  },
-  pointsBadge: {
-    backgroundColor: 'rgba(8, 51, 68, 0.5)', // cyan-950/50
-    borderColor: COLORS.borderPrimary,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 4,
-    ...SHADOWS.primaryGlow,
-    shadowOpacity: 0.3,
-  },
-  pointsText: {
-    color: COLORS.primary,
-    fontFamily: Fonts.mono,
-    fontSize: 12,
   },
   section: {},
   sectionTitle: {
