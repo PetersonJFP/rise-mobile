@@ -1,9 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, SafeAreaView, Animated, Easing } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Skull, CheckCircle, AlertCircle, Cpu } from 'lucide-react-native';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { AlertCircle, CheckCircle, Cpu, Skull } from 'lucide-react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, SafeAreaView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function BossFightScreen() {
   const router = useRouter();
@@ -12,7 +12,7 @@ export default function BossFightScreen() {
 
   const blueprints = useSystemStore((state) => state.blueprints);
   const bossState = useSystemStore((state) => state.bossState);
-  
+
   const recordBossVictory = useSystemStore((state) => state.recordBossVictory);
   const recordBossFailure = useSystemStore((state) => state.recordBossFailure);
   const generateAIFeedback = useSystemStore((state) => state.generateAIFeedback);
@@ -83,7 +83,6 @@ export default function BossFightScreen() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.threatTitle}>Ameaça Nível {blueprint.rank}</Text>
           <Text style={styles.bossName}>{blueprint.name}</Text>
         </View>
 
@@ -110,10 +109,6 @@ export default function BossFightScreen() {
                 <CheckCircle color={COLORS.primary} size={20} />
                 <Text style={styles.victoryButtonText}>Forja Concluída (Vitória)</Text>
               </TouchableOpacity>
-
-              <TouchableOpacity style={styles.failureButton} onPress={recordBossFailure} activeOpacity={0.7}>
-                <Text style={styles.failureButtonText}>Registrar Falha</Text>
-              </TouchableOpacity>
             </View>
           </View>
         )}
@@ -127,7 +122,7 @@ export default function BossFightScreen() {
             <Text style={styles.reportSubtitle}>
               Descreva qual erro técnico ou lógico impediu a conclusão da construção.
             </Text>
-            
+
             <TextInput
               style={styles.textInput}
               multiline

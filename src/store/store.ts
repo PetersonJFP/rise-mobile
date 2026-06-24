@@ -45,13 +45,16 @@ export interface Perk {
   acquired: boolean;
 }
 
-export interface Bot {
+export interface Blueprint {
   id: number;
   name: string;
-  rank: string;
-  status: string;
   desc: string;
   requiredPerks: number[];
+}
+
+export interface Bot extends Blueprint {
+  rank: string;
+  status: string;
 }
 
 export interface SystemMessage {
@@ -65,7 +68,7 @@ export interface SystemStore {
   quests: Quest[];
   perks: Perk[];
   bots: Bot[];
-  blueprints: Bot[];
+  blueprints: Blueprint[];
   storeItems: StoreItem[];
   bossState: { status: 'idle' | 'fighting' | 'failed' | 'ai_feedback'; activeBlueprintId: number | null };
   systemMessage: SystemMessage | null;
@@ -82,6 +85,7 @@ export interface SystemStore {
   generateAIFeedback: () => void;
   acceptPenalty: () => void;
   endDay: () => void;
+  upgradeBotRank: (botId: number) => void;
 
   // Admin CRUD Actions
   addQuest: (quest: Omit<Quest, 'id'>) => void;
@@ -96,8 +100,8 @@ export interface SystemStore {
   updatePerk: (perk: Perk) => void;
   deletePerk: (id: number) => void;
 
-  addBlueprint: (blueprint: Omit<Bot, 'id'>) => void;
-  updateBlueprint: (blueprint: Bot) => void;
+  addBlueprint: (blueprint: Omit<Blueprint, 'id'>) => void;
+  updateBlueprint: (blueprint: Blueprint) => void;
   deleteBlueprint: (id: number) => void;
 
   addStoreItem: (item: Omit<StoreItem, 'id'>) => void;
@@ -161,14 +165,14 @@ export const useSystemStore = create<SystemStore>()(
         { id: 2, name: 'O Mensageiro (APIs WhatsApp/Telegram)', description: 'Capacidade de criar sistemas que se comunicam com você.', acquired: false },
         { id: 1, name: 'Lógica Concorrente (Goroutines)', description: 'Domínio na execução paralela de processos usando a linguagem Go.', acquired: false },
         { id: 3, name: 'Sentinela de Dados (Web Scraping)', description: 'Habilidade de raspar e analisar dados de sites na web.', acquired: false },
+        { id: 4, name: 'Multi Tenant', description: 'Habilidade de criar sistemas que atendem múltiplos clientes com dados isolados mas com um único custo de servidor.', acquired: true },
       ],
-      bots: [
-        { id: 101, name: 'Bot Headhunter', rank: 'B', status: 'Ativo', desc: 'Monitorando vagas remotas na AWS.', requiredPerks: [2, 3] },
-        { id: 102, name: 'Bot Gerador UI', rank: 'C', status: 'Ativo', desc: 'Template React Native pronto no VS Code.', requiredPerks: [] },
-      ],
+      bots: [],
       blueprints: [
-        { id: 201, name: 'Bot Analista Financeiro', rank: 'A', status: 'Locked', desc: 'Construir robô que faz web scraping da bolsa e notifica no Telegram.', requiredPerks: [2, 3] },
-        { id: 202, name: 'Bot Rastreador de Oportunidades', rank: 'B', status: 'Locked', desc: 'Criar robô concorrente para monitorar dezenas de sites de freela.', requiredPerks: [1] },
+        { id: 201, name: 'Analista Financeiro', desc: 'Construir robô que faz web scraping da B3 e notifica oportunidades.', requiredPerks: [2, 3] },
+        { id: 202, name: 'CryptoBoy', desc: 'Robô para monitorar criptomoedas e notificar oportunidades.', requiredPerks: [1] },
+        { id: 203, name: 'Vendedor', desc: 'Robô para fazer vendas de produtos ou serviços.', requiredPerks: [] },
+        { id: 204, name: 'LeadHunter', desc: 'Robô para procurar e organizar leads.', requiredPerks: [] },
       ],
       storeItems: [
         { id: 1, title: '1 Hora de Ócio', description: 'Tempo livre sem culpa.', cost: 50 },
@@ -274,7 +278,7 @@ export const useSystemStore = create<SystemStore>()(
         if (!blueprint) return;
 
         const updatedBlueprints = blueprints.filter((b) => b.id !== blueprint.id);
-        const updatedBots = [...bots, { ...blueprint, status: 'Ativo' }];
+        const updatedBots = [...bots, { ...blueprint, status: 'Ativo', rank: 'E' }];
 
         set({
           blueprints: updatedBlueprints,
@@ -288,6 +292,24 @@ export const useSystemStore = create<SystemStore>()(
         const { bossState, showSystemMessage } = get();
         set({ bossState: { ...bossState, status: 'failed' } });
         showSystemMessage('FALHA NA FORJA', 'Análise de sistema necessária.');
+      },
+
+      upgradeBotRank: (botId) => {
+        const { bots, showSystemMessage } = get();
+        const rankProgression: Record<string, string> = { 'E': 'D', 'D': 'C', 'C': 'B', 'B': 'A', 'A': 'S' };
+
+        const updatedBots = bots.map(bot => {
+          if (bot.id === botId && rankProgression[bot.rank]) {
+            return { ...bot, rank: rankProgression[bot.rank] };
+          }
+          return bot;
+        });
+
+        set({ bots: updatedBots });
+        const bot = bots.find(b => b.id === botId);
+        if (bot && rankProgression[bot.rank]) {
+          showSystemMessage('SISTEMA APRIMORADO', `${bot.name} alcançou Rank ${rankProgression[bot.rank]}!`);
+        }
       },
 
       generateAIFeedback: () => {
@@ -371,15 +393,11 @@ export const useSystemStore = create<SystemStore>()(
         set({ perks: perks.filter(p => p.id !== id) });
       },
 
-      addBlueprint: (blueprint) => {
-        const { blueprints } = get();
-        const nextId = blueprints.length > 0 ? Math.max(...blueprints.map(b => b.id)) + 1 : 1;
-        set({ blueprints: [...blueprints, { ...blueprint, id: nextId }] });
-      },
-      updateBlueprint: (blueprint) => {
-        const { blueprints } = get();
-        set({ blueprints: blueprints.map(b => b.id === blueprint.id ? blueprint : b) });
-      },
+      addBlueprint: (blueprint) => set((state) => ({ blueprints: [...state.blueprints, { ...blueprint, id: Date.now() }] })),
+      updateBlueprint: (blueprint) =>
+        set((state) => ({
+          blueprints: state.blueprints.map((b) => (b.id === blueprint.id ? blueprint : b)),
+        })),
       deleteBlueprint: (id) => {
         const { blueprints } = get();
         set({ blueprints: blueprints.filter(b => b.id !== id) });

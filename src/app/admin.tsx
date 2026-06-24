@@ -254,16 +254,7 @@ const EntityModal = ({ entityType, initialData, onClose, onSave, state }: any) =
           <>
             {renderField('name', 'Nome do Blueprint')}
             {renderField('desc', 'Descrição')}
-            {renderSelectField('rank', 'Rank', [
-              { label: 'S', value: 'S' },
-              { label: 'A', value: 'A' },
-              { label: 'B', value: 'B' },
-              { label: 'C', value: 'C' }
-            ])}
-            {renderSelectField('status', 'Status', [
-              { label: 'Ativo', value: 'Ativo' },
-              { label: 'Locked', value: 'Locked' }
-            ])}
+            {renderField('requiredPerks', 'IDs de Perks Necessários (Ex: 1, 2)')}
           </>
         );
       case 'storeItems':

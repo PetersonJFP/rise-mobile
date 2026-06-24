@@ -1,10 +1,9 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Server, Play, Wrench, Lock, CheckCircle, AlertCircle, Swords } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { COLORS, Fonts, SHADOWS } from '@/constants/theme';
 import { useSystemStore } from '@/store/store';
+import { useRouter } from 'expo-router';
+import { AlertCircle, ArrowUpCircle, CheckCircle, Lock, Play, Server, Swords } from 'lucide-react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function LegionScreen() {
   const router = useRouter();
@@ -12,6 +11,7 @@ export default function LegionScreen() {
   const blueprints = useSystemStore((state) => state.blueprints);
   const perks = useSystemStore((state) => state.perks);
   const initiateBossFight = useSystemStore((state) => state.initiateBossFight);
+  const upgradeBotRank = useSystemStore((state) => state.upgradeBotRank);
 
   const checkPerkRequirements = (requiredPerkIds: number[]) => {
     return requiredPerkIds.every((reqId) => {
@@ -54,10 +54,16 @@ export default function LegionScreen() {
                 </View>
               </View>
               <View style={styles.botActions}>
-                <TouchableOpacity style={styles.maintenanceButton}>
-                  <Wrench color={COLORS.textPrimary} size={12} />
-                  <Text style={styles.maintenanceText}>Reportar Falha (Manutenção)</Text>
-                </TouchableOpacity>
+                {bot.rank !== 'S' && (
+                  <TouchableOpacity
+                    style={styles.upgradeButton}
+                    onPress={() => upgradeBotRank(bot.id)}
+                    activeOpacity={0.7}
+                  >
+                    <ArrowUpCircle color={COLORS.primary} size={12} />
+                    <Text style={styles.upgradeText}>Upar Rank</Text>
+                  </TouchableOpacity>
+                )}
               </View>
             </View>
           ))}
@@ -91,9 +97,6 @@ export default function LegionScreen() {
                       {blueprint.name}
                     </Text>
                     <Text style={styles.blueprintDesc}>{blueprint.desc}</Text>
-                  </View>
-                  <View style={styles.rankBadgeLocked}>
-                    <Text style={styles.rankTextLocked}>Rank {blueprint.rank}</Text>
                   </View>
                 </View>
 
@@ -240,8 +243,28 @@ const styles = StyleSheet.create({
     fontSize: 10,
   },
   botActions: {
-    marginTop: 12,
+    marginTop: 16,
     paddingLeft: 4,
+    flexDirection: 'row',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  upgradeButton: {
+    backgroundColor: 'rgba(8, 51, 68, 0.4)', // cyan-950/40
+    borderColor: COLORS.primary,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 4,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  upgradeText: {
+    color: COLORS.primary,
+    fontFamily: Fonts.sans,
+    fontSize: 12,
+    fontWeight: 'bold',
   },
   maintenanceButton: {
     backgroundColor: COLORS.surfaceHover,
@@ -251,7 +274,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    alignSelf: 'flex-start',
   },
   maintenanceText: {
     color: COLORS.textPrimary,
